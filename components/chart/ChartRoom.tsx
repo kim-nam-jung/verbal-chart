@@ -76,17 +76,17 @@ export default function ChartRoom({ userName }: { userName: string }) {
       // 15초마다 누적 오디오 → STT 전송
       intervalRef.current = setInterval(async () => {
         if (chunksRef.current.length === 0) return
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' })
+        // 현재 청크를 복사 후 즉시 비움 → 중복 전사 방지
+        const currentChunks = [...chunksRef.current]
+        chunksRef.current = []
+        const blob = new Blob(currentChunks, { type: 'audio/webm' })
         const fd = new FormData()
         fd.append('audio', blob)
         try {
           const res = await fetch('/api/transcribe', { method: 'POST', body: fd })
           const data = await res.json()
-          if (data.text) {
-            setTranscript(prev => {
-              const updated = prev ? `${prev} ${data.text}` : data.text
-              return updated
-            })
+          if (data.text?.trim()) {
+            setTranscript(prev => prev ? `${prev} ${data.text.trim()}` : data.text.trim())
           }
         } catch { /* retry next interval */ }
       }, 15000)
