@@ -1,10 +1,11 @@
 'use client'
 import { useState } from 'react'
-import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 
 export default function LoginForm() {
   const router = useRouter()
+  const supabase = createClient()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -14,22 +15,49 @@ export default function LoginForm() {
 
   const handleEmail = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true); setError('')
-    const res = await signIn('credentials', {
-      email, password, name, mode, redirect: false
-    })
+    setLoading(true)
+    setError('')
+
+    if (mode === 'signup') {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { name } }, // user_metadata에 이름 저장
+      })
+      if (error) {
+        setError(error.message === 'User already registered'
+          ? '이미 사용 중인 이메일입니다.'
+          : error.message)
+      } else {
+        setError('') 
+        // 이메일 인증이 필요한 경우 안내
+        alert('가입 확인 이메일을 발송했습니다. 이메일을 확인해 주세요.')
+      }
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) {
+        setError('이메일 또는 비밀번호가 올바르지 않습니다.')
+      } else {
+        router.push('/chart')
+        router.refresh()
+      }
+    }
     setLoading(false)
-    if (res?.error) setError(res.error)
-    else router.push('/chart')
   }
 
-  const handleSocial = (provider: string) => signIn(provider, { callbackUrl: '/chart' })
+  const handleGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${location.origin}/auth/callback` },
+    })
+    if (error) setError(error.message)
+  }
 
   return (
     <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
       {/* 탭 */}
       <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
-        {(['login','signup'] as const).map(m => (
+        {(['login', 'signup'] as const).map(m => (
           <button key={m} onClick={() => setMode(m)}
             className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${mode === m ? 'bg-white shadow text-blue-600' : 'text-gray-500'}`}>
             {m === 'login' ? '로그인' : '회원가입'}
@@ -39,7 +67,7 @@ export default function LoginForm() {
 
       {/* 소셜 로그인 */}
       <div className="space-y-3 mb-6">
-        <button onClick={() => handleSocial('google')}
+        <button onClick={handleGoogle}
           className="w-full flex items-center gap-3 px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors text-sm font-medium">
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -50,21 +78,8 @@ export default function LoginForm() {
           Google로 계속하기
         </button>
 
-        <button onClick={() => handleSocial('kakao')}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:opacity-90 transition-opacity text-sm font-medium"
-          style={{ backgroundColor: '#FEE500', color: '#191919' }}>
-          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#191919">
-            <path d="M12 3C6.48 3 2 6.72 2 11.28c0 2.88 1.68 5.4 4.2 6.96l-.96 3.6 4.08-2.64c.84.12 1.8.24 2.76.24 5.52 0 10-3.72 10-8.28C22 6.72 17.52 3 12 3z"/>
-          </svg>
-          카카오로 계속하기
-        </button>
-
-        <button onClick={() => handleSocial('naver')}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:opacity-90 transition-opacity text-sm font-medium text-white"
-          style={{ backgroundColor: '#03C75A' }}>
-          <span className="w-5 h-5 font-bold text-base flex items-center justify-center">N</span>
-          네이버로 계속하기
-        </button>
+        {/* 카카오/네이버: 추후 Supabase Custom OAuth로 추가 예정 */}
+        <p className="text-xs text-center text-gray-400">카카오·네이버 로그인은 준비 중입니다</p>
       </div>
 
       {/* 구분선 */}

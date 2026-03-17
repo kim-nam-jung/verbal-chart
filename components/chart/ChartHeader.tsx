@@ -1,5 +1,6 @@
 'use client'
-import { signOut } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 
 interface Props {
   userName: string
@@ -12,6 +13,15 @@ interface Props {
 }
 
 export default function ChartHeader({ userName, isRecording, isProcessing, onStart, onStop, onReset, onCopyAll }: Props) {
+  const router = useRouter()
+  const supabase = createClient()
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    router.push('/')
+    router.refresh()
+  }
+
   return (
     <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shrink-0">
       <div className="flex items-center gap-3">
@@ -26,7 +36,6 @@ export default function ChartHeader({ userName, isRecording, isProcessing, onSta
       </div>
 
       <div className="flex items-center gap-2">
-        {/* 단축키 안내 */}
         <span className="hidden md:block text-xs text-gray-400 mr-2">⌘ + Enter = 전체 복사</span>
 
         <button onClick={onCopyAll}
@@ -53,7 +62,7 @@ export default function ChartHeader({ userName, isRecording, isProcessing, onSta
           </button>
         )}
 
-        <button onClick={() => signOut({ callbackUrl: '/' })}
+        <button onClick={handleSignOut}
           className="ml-2 text-xs text-gray-400 hover:text-gray-600 transition-colors">
           로그아웃
         </button>
