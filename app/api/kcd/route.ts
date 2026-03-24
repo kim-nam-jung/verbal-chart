@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     const { assessment, plan } = await req.json()
     if (!assessment?.trim()) return NextResponse.json({ codes: [] })
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
     const prompt = `
 한국 의료 코딩 전문가로서 아래 내용에 맞는 KCD 코드를 추천하세요.
 
