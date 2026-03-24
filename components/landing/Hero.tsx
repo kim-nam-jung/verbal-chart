@@ -5,7 +5,7 @@ export default function Hero() {
     <section className="pt-32 pb-20 px-6 bg-gradient-to-b from-blue-50 to-white">
       <div className="max-w-4xl mx-auto text-center">
         <span className="inline-block bg-blue-100 text-blue-700 text-sm font-medium px-3 py-1 rounded-full mb-6">
-          AI 기반 의료 차팅 자동화 · 특허 출원 중
+          AI 기반 의료 차팅 자동화
         </span>
         <h1 className="text-4xl md:text-6xl font-bold text-gray-900 leading-tight mb-6">
           진료에만 집중하세요.<br/>
