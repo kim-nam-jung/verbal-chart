@@ -9,12 +9,16 @@ export async function POST(req: NextRequest) {
     const audioBlob = formData.get('audio') as Blob
     if (!audioBlob) return NextResponse.json({ error: '오디오 없음' }, { status: 400 })
 
-    const file = new File([audioBlob], 'audio.webm', { type: 'audio/webm' })
+    // webm 대신 mp4로 시도 (Groq 호환성 더 좋음)
+    const buffer = Buffer.from(await audioBlob.arrayBuffer())
+    const file = new File([buffer], 'audio.mp4', { type: 'audio/mp4' })
+
     const result = await groq.audio.transcriptions.create({
       file,
-      model: 'whisper-large-v3',
+      model: 'whisper-large-v3-turbo', // turbo가 훨씬 빠름
       language: 'ko',
     })
+
     return NextResponse.json({ text: result.text })
   } catch (e) {
     console.error(e)
