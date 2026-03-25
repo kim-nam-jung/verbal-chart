@@ -22,20 +22,17 @@ export default function ChartRoom({ userName }: { userName: string }) {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const mimeTypeRef = useRef<string>('audio/webm')
   const { debounce, cancel } = useAdaptiveDebounce()
 
-  // 단축키: Ctrl+Enter → 전체 복사
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        copyAll()
-      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') copyAll()
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [soap, kcdCodes])
 
-  // 전사 내용 변경 시 SOAP 실시간 업데이트
   useEffect(() => {
     if (!transcript.trim() || !isRecording) return
     debounce(async () => {
@@ -64,32 +61,64 @@ export default function ChartRoom({ userName }: { userName: string }) {
     }
   }
 
+  const getSupportedMimeType = () => {
+    const types = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/ogg;codecs=opus',
+      'audio/ogg',
+      'audio/mp4',
+    ]
+    for (const type of types) {
+      if (MediaRecorder.isTypeSupported(type)) return type
+    }
+    return ''
+  }
+
+  const sendAudioChunk = async (chunks: Blob[], mimeType: string) => {
+    if (chunks.length === 0) return
+    const blob = new Blob(chunks, { type: mimeType })
+    if (blob.size < 1000) return // 너무 작은 blob 무시
+
+    // 확장자 결정
+    const ext = mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp4') ? 'mp4' : 'webm'
+    const file = new File([blob], `audio.${ext}`, { type: mimeType })
+
+    const fd = new FormData()
+    fd.append('audio', file)
+
+    try {
+      const res = await fetch('/api/transcribe', { method: 'POST', body: fd })
+      const data = await res.json()
+      if (data.text?.trim()) {
+        setTranscript(prev => prev ? `${prev} ${data.text.trim()}` : data.text.trim())
+      }
+    } catch { /* retry next interval */ }
+  }
+
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' })
+      const mimeType = getSupportedMimeType()
+      mimeTypeRef.current = mimeType
       chunksRef.current = []
 
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunksRef.current.push(e.data) }
-      recorder.start(3000) // 3초마다 청크
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream)
 
-      // 15초마다 누적 오디오 → STT 전송
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunksRef.current.push(e.data)
+      }
+      recorder.start(1000) // 1초마다 청크 수집
+
+      // 10초마다 누적된 청크 전송
       intervalRef.current = setInterval(async () => {
         if (chunksRef.current.length === 0) return
-        // 현재 청크를 복사 후 즉시 비움 → 중복 전사 방지
         const currentChunks = [...chunksRef.current]
         chunksRef.current = []
-        const blob = new Blob(currentChunks, { type: 'audio/webm' })
-        const fd = new FormData()
-        fd.append('audio', blob)
-        try {
-          const res = await fetch('/api/transcribe', { method: 'POST', body: fd })
-          const data = await res.json()
-          if (data.text?.trim()) {
-            setTranscript(prev => prev ? `${prev} ${data.text.trim()}` : data.text.trim())
-          }
-        } catch { /* retry next interval */ }
-      }, 15000)
+        await sendAudioChunk(currentChunks, mimeTypeRef.current)
+      }, 10000)
 
       mediaRecorderRef.current = recorder
       setIsRecording(true)
@@ -97,18 +126,24 @@ export default function ChartRoom({ userName }: { userName: string }) {
       setSoap(emptySoap)
       setDurWarnings([])
       setKcdCodes([])
-    } catch (e) {
+    } catch {
       alert('마이크 권한을 허용해주세요.')
     }
   }
 
-  const stopRecording = () => {
+  const stopRecording = async () => {
+    if (intervalRef.current) clearInterval(intervalRef.current)
+
+    // 남은 청크 마지막으로 전송
+    if (chunksRef.current.length > 0) {
+      await sendAudioChunk([...chunksRef.current], mimeTypeRef.current)
+      chunksRef.current = []
+    }
+
     mediaRecorderRef.current?.stop()
     mediaRecorderRef.current?.stream.getTracks().forEach(t => t.stop())
-    if (intervalRef.current) clearInterval(intervalRef.current)
     cancel()
     setIsRecording(false)
-    // 최종 SOAP 업데이트
     if (transcript.trim()) updateSoap(transcript)
   }
 
@@ -133,20 +168,13 @@ export default function ChartRoom({ userName }: { userName: string }) {
         onReset={reset}
         onCopyAll={copyAll}
       />
-
-      {/* 3단 레이아웃: 25% | 50% | 25% */}
       <div className="flex-1 flex gap-3 p-3 min-h-0">
-        {/* 좌: 실시간 전사 (25%) */}
         <div className="w-[25%] min-w-0">
           <TranscriptPanel transcript={transcript} interimText={interimText} isRecording={isRecording} />
         </div>
-
-        {/* 중: SOAP 노트 (50%) */}
         <div className="w-[50%] min-w-0">
           <SoapPanel soap={soap} isUpdated={soapUpdated} isRecording={isRecording} />
         </div>
-
-        {/* 우: KCD + DUR (25%) */}
         <div className="w-[25%] min-w-0">
           <DecisionPanel kcdCodes={kcdCodes} durWarnings={durWarnings} />
         </div>
