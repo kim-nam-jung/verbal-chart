@@ -13,10 +13,8 @@ export async function POST(req: NextRequest) {
 
     if (audioBlob.size < 1000) return NextResponse.json({ text: '' })
 
-    const mimeType = audioBlob.type
-    const ext = mimeType.split('/')[1]?.split(';')[0] || 'webm'
     const buffer = Buffer.from(await audioBlob.arrayBuffer())
-    const file = new File([buffer], `audio.${ext}`, { type: mimeType })
+    const file = new File([buffer], 'audio.webm', { type: 'audio/webm' })
 
     const result = await groq.audio.transcriptions.create({
       file,
