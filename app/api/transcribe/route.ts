@@ -9,7 +9,11 @@ export async function POST(req: NextRequest) {
     const audioBlob = formData.get('audio') as Blob
     if (!audioBlob) return NextResponse.json({ error: '오디오 없음' }, { status: 400 })
 
-    const mimeType = audioBlob.type || 'audio/webm'
+    console.log('audioBlob type:', audioBlob.type, 'size:', audioBlob.size)
+
+    if (audioBlob.size < 1000) return NextResponse.json({ text: '' })
+
+    const mimeType = audioBlob.type
     const ext = mimeType.split('/')[1]?.split(';')[0] || 'webm'
     const buffer = Buffer.from(await audioBlob.arrayBuffer())
     const file = new File([buffer], `audio.${ext}`, { type: mimeType })

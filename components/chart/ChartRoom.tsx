@@ -41,6 +41,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
   }, [transcript, isRecording])
 
   const updateSoap = async (text: string) => {
+    if (!text.trim()) return
     try {
       setIsProcessing(true)
       const [soapRes, durRes, kcdRes] = await Promise.all([
