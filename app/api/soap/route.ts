@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 
-const { GoogleGenerativeAI } = require('@google/generative-ai')
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!, { apiVersion: 'v1beta' })
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
 export async function POST(req: NextRequest) {
   try {
     const { transcript } = await req.json()
     if (!transcript?.trim()) return NextResponse.json({ error: '내용 없음' }, { status: 400 })
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' })
     const prompt = `
 당신은 한국의 숙련된 의사입니다. 아래 진료 대화를 분석하여 SOAP 형식의 진료기록을 작성하세요.
 법적으로 중요한 문구(합병증 설명, 환자 동의 등)는 [LEGAL] 태그로 감싸주세요.   
