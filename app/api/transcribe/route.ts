@@ -9,9 +9,10 @@ export async function POST(req: NextRequest) {
     const audioBlob = formData.get('audio') as Blob
     if (!audioBlob) return NextResponse.json({ error: '오디오 없음' }, { status: 400 })
 
-    // webm 형식으로 전송
+    const mimeType = audioBlob.type || 'audio/webm'
+    const ext = mimeType.split('/')[1]?.split(';')[0] || 'webm'
     const buffer = Buffer.from(await audioBlob.arrayBuffer())
-    const file = new File([buffer], 'audio.webm', { type: 'audio/webm' })
+    const file = new File([buffer], `audio.${ext}`, { type: mimeType })
 
     const result = await groq.audio.transcriptions.create({
       file,
