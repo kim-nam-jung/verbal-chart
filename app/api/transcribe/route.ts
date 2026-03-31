@@ -9,9 +9,9 @@ export async function POST(req: NextRequest) {
     const audioBlob = formData.get('audio') as Blob
     if (!audioBlob) return NextResponse.json({ error: '오디오 없음' }, { status: 400 })
 
-    // webm 대신 mp4로 시도 (Groq 호환성 더 좋음)
+    // webm 형식으로 전송
     const buffer = Buffer.from(await audioBlob.arrayBuffer())
-    const file = new File([buffer], 'audio.mp4', { type: 'audio/mp4' })
+    const file = new File([buffer], 'audio.webm', { type: 'audio/webm' })
 
     const result = await groq.audio.transcriptions.create({
       file,
