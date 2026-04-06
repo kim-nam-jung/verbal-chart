@@ -21,6 +21,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
+  const headerChunkRef = useRef<Blob | null>(null)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const mimeTypeRef = useRef<string>('audio/webm')
   const { debounce, cancel } = useAdaptiveDebounce()
@@ -79,9 +80,8 @@ export default function ChartRoom({ userName }: { userName: string }) {
   const sendAudioChunk = async (chunks: Blob[], mimeType: string) => {
     if (chunks.length === 0) return
     const blob = new Blob(chunks, { type: mimeType })
-    if (blob.size < 1000) return // 너무 작은 blob 무시
+    if (blob.size < 1000) return
 
-    // 확장자 결정
     const ext = mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp4') ? 'mp4' : 'webm'
     const file = new File([blob], `audio.${ext}`, { type: mimeType })
 
@@ -103,22 +103,34 @@ export default function ChartRoom({ userName }: { userName: string }) {
       const mimeType = getSupportedMimeType()
       mimeTypeRef.current = mimeType
       chunksRef.current = []
+      headerChunkRef.current = null  // 헤더 초기화
 
       const recorder = mimeType
         ? new MediaRecorder(stream, { mimeType })
         : new MediaRecorder(stream)
 
       recorder.ondataavailable = e => {
-        if (e.data && e.data.size > 0) chunksRef.current.push(e.data)
+        if (e.data && e.data.size > 0) {
+          if (!headerChunkRef.current) {
+            headerChunkRef.current = e.data  // 첫 청크 = 헤더 보존
+          }
+          chunksRef.current.push(e.data)
+        }
       }
-      recorder.start(1000) // 1초마다 청크 수집
+      recorder.start(1000)
 
-      // 10초마다 누적된 청크 전송
       intervalRef.current = setInterval(async () => {
         if (chunksRef.current.length === 0) return
         const currentChunks = [...chunksRef.current]
         chunksRef.current = []
-        await sendAudioChunk(currentChunks, mimeTypeRef.current)
+
+        // 두 번째 전송부터 헤더 청크를 앞에 붙임
+        const chunksToSend =
+          headerChunkRef.current && currentChunks[0] !== headerChunkRef.current
+            ? [headerChunkRef.current, ...currentChunks]
+            : currentChunks
+
+        await sendAudioChunk(chunksToSend, mimeTypeRef.current)
       }, 10000)
 
       mediaRecorderRef.current = recorder
@@ -135,9 +147,12 @@ export default function ChartRoom({ userName }: { userName: string }) {
   const stopRecording = async () => {
     if (intervalRef.current) clearInterval(intervalRef.current)
 
-    // 남은 청크 마지막으로 전송
     if (chunksRef.current.length > 0) {
-      await sendAudioChunk([...chunksRef.current], mimeTypeRef.current)
+      const chunksToSend =
+        headerChunkRef.current && chunksRef.current[0] !== headerChunkRef.current
+          ? [headerChunkRef.current, ...chunksRef.current]
+          : [...chunksRef.current]
+      await sendAudioChunk(chunksToSend, mimeTypeRef.current)
       chunksRef.current = []
     }
 
