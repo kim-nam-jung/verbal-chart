@@ -14,12 +14,12 @@ const severityConfig = {
 }
 
 export default function DecisionPanel({ kcdCodes, durWarnings }: Props) {
-  const [copiedCode, setCopiedCode] = useState<string | null>(null)
+  const [copiedItem, setCopiedItem] = useState<string | null>(null)
 
-  const copyCode = (code: string, name: string) => {
-    navigator.clipboard.writeText(`${code} ${name}`)
-    setCopiedCode(code)
-    setTimeout(() => setCopiedCode(null), 1500)
+  const copyText = (text: string, id: string) => {
+    navigator.clipboard.writeText(text)
+    setCopiedItem(id)
+    setTimeout(() => setCopiedItem(null), 1500)
   }
 
   return (
@@ -34,20 +34,26 @@ export default function DecisionPanel({ kcdCodes, durWarnings }: Props) {
             <p className="text-gray-300 text-xs text-center mt-6">진료 내용 분석 후<br />코드가 추천됩니다</p>
           ) : (
             kcdCodes.map((k) => (
-              <div key={k.code} className="flex items-start justify-between gap-2 p-2.5 bg-gray-50 rounded-lg hover:bg-blue-50 transition-colors group">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 mb-0.5">
-                    <span className="text-blue-600 font-bold text-xs">{k.code}</span>
-                    <span className="text-gray-300 text-xs">|</span>
-                    <span className="text-xs text-gray-500 bg-white px-1.5 py-0.5 rounded border border-gray-100">
-                      {Math.round(k.confidence * 100)}%
-                    </span>
-                  </div>
-                  <p className="text-xs text-gray-700 leading-snug truncate">{k.name}</p>
+              <div key={k.code} className="p-2.5 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-1.5 mb-1">
+                  {/* 코드만 복사 */}
+                  <button
+                    onClick={() => copyText(k.code, `code-${k.code}`)}
+                    className="text-blue-600 font-bold text-xs hover:bg-blue-100 px-1.5 py-0.5 rounded transition-colors"
+                    title="코드 복사">
+                    {copiedItem === `code-${k.code}` ? '✅' : k.code}
+                  </button>
+                  <span className="text-gray-300 text-xs">|</span>
+                  <span className="text-xs text-gray-500 bg-white px-1.5 py-0.5 rounded border border-gray-100">
+                    {Math.round(k.confidence * 100)}%
+                  </span>
                 </div>
-                <button onClick={() => copyCode(k.code, k.name)}
-                  className="shrink-0 text-xs px-2 py-1 bg-white border border-gray-200 rounded-lg text-gray-500 hover:border-blue-300 hover:text-blue-600 transition-colors opacity-0 group-hover:opacity-100">
-                  {copiedCode === k.code ? '✅' : '복사'}
+                {/* 한글명만 복사 */}
+                <button
+                  onClick={() => copyText(k.name, `name-${k.code}`)}
+                  className="text-xs text-gray-700 leading-snug text-left w-full hover:text-blue-600 hover:bg-blue-50 px-1 py-0.5 rounded transition-colors"
+                  title="한글명 복사">
+                  {copiedItem === `name-${k.code}` ? '✅ 복사됨' : k.name}
                 </button>
               </div>
             ))
