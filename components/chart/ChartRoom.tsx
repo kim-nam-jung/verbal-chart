@@ -18,12 +18,15 @@ export default function ChartRoom({ userName }: { userName: string }) {
   const [kcdCodes, setKcdCodes] = useState<KcdCode[]>([])
   const [soapUpdated, setSoapUpdated] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [transcribeError, setTranscribeError] = useState(false)
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
   const headerChunkRef = useRef<Blob | null>(null)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const mimeTypeRef = useRef<string>('audio/webm')
+  const isTranscribingRef = useRef(false)
+  const failCountRef = useRef(0)
   const { debounce, cancel } = useAdaptiveDebounce()
 
   useEffect(() => {
@@ -79,22 +82,33 @@ export default function ChartRoom({ userName }: { userName: string }) {
 
   const sendAudioChunk = async (chunks: Blob[], mimeType: string) => {
     if (chunks.length === 0) return
+    if (isTranscribingRef.current) return  // 중복 요청 차단
+
     const blob = new Blob(chunks, { type: mimeType })
     if (blob.size < 1000) return
 
     const ext = mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp4') ? 'mp4' : 'webm'
     const file = new File([blob], `audio.${ext}`, { type: mimeType })
-
     const fd = new FormData()
     fd.append('audio', file)
 
+    isTranscribingRef.current = true
     try {
       const res = await fetch('/api/transcribe', { method: 'POST', body: fd })
       const data = await res.json()
       if (data.text?.trim()) {
         setTranscript(prev => prev ? `${prev} ${data.text.trim()}` : data.text.trim())
+        failCountRef.current = 0
+        setTranscribeError(false)
       }
-    } catch { /* retry next interval */ }
+    } catch {
+      failCountRef.current += 1
+      if (failCountRef.current >= 3) {
+        setTranscribeError(true)
+      }
+    } finally {
+      isTranscribingRef.current = false
+    }
   }
 
   const startRecording = async () => {
@@ -103,7 +117,10 @@ export default function ChartRoom({ userName }: { userName: string }) {
       const mimeType = getSupportedMimeType()
       mimeTypeRef.current = mimeType
       chunksRef.current = []
-      headerChunkRef.current = null  // 헤더 초기화
+      headerChunkRef.current = null
+      isTranscribingRef.current = false
+      failCountRef.current = 0
+      setTranscribeError(false)
 
       const recorder = mimeType
         ? new MediaRecorder(stream, { mimeType })
@@ -112,7 +129,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
       recorder.ondataavailable = e => {
         if (e.data && e.data.size > 0) {
           if (!headerChunkRef.current) {
-            headerChunkRef.current = e.data  // 첫 청크 = 헤더 보존
+            headerChunkRef.current = e.data
           }
           chunksRef.current.push(e.data)
         }
@@ -124,7 +141,6 @@ export default function ChartRoom({ userName }: { userName: string }) {
         const currentChunks = [...chunksRef.current]
         chunksRef.current = []
 
-        // 두 번째 전송부터 헤더 청크를 앞에 붙임
         const chunksToSend =
           headerChunkRef.current && currentChunks[0] !== headerChunkRef.current
             ? [headerChunkRef.current, ...currentChunks]
@@ -171,6 +187,8 @@ export default function ChartRoom({ userName }: { userName: string }) {
 
   const reset = () => {
     setTranscript(''); setInterimText(''); setSoap(emptySoap); setDurWarnings([]); setKcdCodes([])
+    setTranscribeError(false)
+    failCountRef.current = 0
   }
 
   return (
@@ -184,6 +202,11 @@ export default function ChartRoom({ userName }: { userName: string }) {
         onReset={reset}
         onCopyAll={copyAll}
       />
+      {transcribeError && (
+        <div className="bg-red-50 border-b border-red-200 px-4 py-2 text-xs text-red-600 flex items-center gap-2">
+          ⚠️ 음성 인식에 문제가 발생했습니다. 녹음을 중지 후 다시 시작해주세요.
+        </div>
+      )}
       <div className="flex-1 flex gap-3 p-3 min-h-0">
         <div className="w-[25%] min-w-0">
           <TranscriptPanel transcript={transcript} interimText={interimText} isRecording={isRecording} />
