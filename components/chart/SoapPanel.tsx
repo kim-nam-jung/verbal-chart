@@ -28,12 +28,21 @@ const SOAP_LABELS = [
 
 export default function SoapPanel({ soap, isUpdated, isRecording }: Props) {
   const [copied, setCopied] = useState(false)
+  const [copiedSection, setCopiedSection] = useState<string | null>(null)
 
   const copySoap = () => {
     const text = SOAP_LABELS.map(l => `[${l.label}] ${soap[l.key]}`).join('\n')
     navigator.clipboard.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
+  }
+
+  const copySection = (key: string, label: string) => {
+    const text = soap[key as keyof SoapNote]
+    if (!text) return
+    navigator.clipboard.writeText(`[${label}] ${text}`)
+    setCopiedSection(key)
+    setTimeout(() => setCopiedSection(null), 1500)
   }
 
   return (
@@ -53,7 +62,6 @@ export default function SoapPanel({ soap, isUpdated, isRecording }: Props) {
           {copied ? '✅ 복사됨' : '📋 복사'}
         </button>
       </div>
-
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {!isRecording && !soap.subjective && (
           <div className="text-center mt-12 text-gray-300">
@@ -61,17 +69,25 @@ export default function SoapPanel({ soap, isUpdated, isRecording }: Props) {
             <p className="text-sm">진료가 시작되면<br />SOAP 노트가 자동으로 작성됩니다</p>
           </div>
         )}
-
         {SOAP_LABELS.map(({ key, label, full, color, light }) => (
-          <div key={key} className={`rounded-xl border p-3.5 ${light} transition-all duration-300`}>
-            <div className="flex items-center gap-2 mb-2">
-              <span className={`w-6 h-6 rounded-lg ${color} text-white text-xs font-bold flex items-center justify-center`}>
-                {label}
-              </span>
-              <span className="text-xs text-gray-400 font-medium">{full}</span>
+          <div key={key} className={`rounded-xl border p-3.5 ${light} transition-all duration-300 group`}>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className={`w-6 h-6 rounded-lg ${color} text-white text-xs font-bold flex items-center justify-center`}>
+                  {label}
+                </span>
+                <span className="text-xs text-gray-400 font-medium">{full}</span>
+              </div>
+              {soap[key as keyof SoapNote] && (
+                <button
+                  onClick={() => copySection(key, label)}
+                  className="text-xs px-2 py-0.5 bg-white border border-gray-200 rounded-lg text-gray-400 hover:text-gray-600 hover:border-gray-300 transition-colors opacity-0 group-hover:opacity-100">
+                  {copiedSection === key ? '✅' : '복사'}
+                </button>
+              )}
             </div>
             <div className="pl-8 min-h-[1.5rem]">
-              {highlightLegal(soap[key])}
+              {highlightLegal(soap[key as keyof SoapNote])}
             </div>
           </div>
         ))}
