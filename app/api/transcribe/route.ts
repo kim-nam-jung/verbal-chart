@@ -14,7 +14,8 @@ export async function POST(req: NextRequest) {
     if (audioBlob.size < 1000) return NextResponse.json({ text: '' })
 
     const buffer = Buffer.from(await audioBlob.arrayBuffer())
-    const file = new File([buffer], 'audio.webm', { type: 'audio/webm' })
+    const cleanBlob = new Blob([buffer], { type: 'audio/webm' })
+const file = new File([cleanBlob], 'recording.webm', { type: 'audio/webm' })
 
     const result = await groq.audio.transcriptions.create({
       file,
