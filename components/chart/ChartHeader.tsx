@@ -65,7 +65,7 @@ export default function ChartHeader({
   return (
     <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shrink-0">
       <div className="flex items-center gap-3">
-        <span className="text-lg font-bold text-blue-600">ChartMate</span>
+        <span className="text-lg font-bold text-blue-600">VerbalChart</span>
         <span className="text-sm text-gray-500">{userName}</span>
 
         {/* 전문과 드롭다운 */}
