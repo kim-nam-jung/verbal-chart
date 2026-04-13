@@ -4,8 +4,6 @@ import Navbar from '@/components/landing/Navbar'
 import Hero from '@/components/landing/Hero'
 import OurModel from '@/components/landing/OurModel'
 import Features from '@/components/landing/Features'
-import Pricing from '@/components/landing/Pricing'
-import Marketplace from '@/components/landing/Marketplace'
 import { CTA, Footer } from '@/components/landing/CTAFooter'
 
 export const metadata = {
@@ -21,8 +19,6 @@ export default function LandingPage() {
       <Hero lang="ko" />
       <OurModel lang="ko" />
       <Features lang="ko" />
-      <Pricing lang="ko" />
-      <Marketplace lang="ko" />
       <CTA lang="ko" />
       <Footer lang="ko" />
     </main>
