@@ -284,3 +284,64 @@ body.landing-body {
   .vc-topbar-right, .vc-nav-links { display: none; }
   .vc-preview-body { grid-template-columns: 1fr; }
 }
+/* ── 이 내용을 landing.css 맨 아래에 추가하세요 ── */
+
+/* ── 모바일 퍼스트 반응형 ── */
+@media (max-width: 768px) {
+
+  /* Nav */
+  .vc-nav { padding: 0 16px; height: 60px; }
+  .vc-nav-links { display: none; }
+  .vc-nav-actions .vc-nav-login { display: none; }
+  .vc-btn-primary { font-size: 13px; padding: 8px 14px; }
+
+  /* Hero */
+  .vc-hero { grid-template-columns: 1fr; gap: 32px; padding: 40px 20px 32px; }
+  .vc-hero-title { font-size: clamp(26px, 7vw, 36px) !important; }
+  .vc-hero-sub { font-size: 15px; }
+  .vc-btn-primary-lg { font-size: 15px; padding: 13px 20px; width: 100%; text-align: center; display: block; }
+
+  /* Preview — 모바일에서 숨기기 (너무 복잡함) */
+  .vc-preview { display: none; }
+
+  /* OUR MODEL */
+  .vc-model { padding: 60px 20px; }
+  .vc-model-cards { grid-template-columns: 1fr; border-radius: 8px; }
+  .vc-model-card { padding: 24px 20px; }
+
+  /* Features */
+  .vc-features { padding: 60px 20px; }
+  .vc-features-grid { grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+  .vc-feature-card { padding: 0; }
+  .vc-feature-title { font-size: 14px; }
+  .vc-feature-body { font-size: 12px; }
+
+  /* Pricing (가격 페이지) */
+  .vc-pricing { padding: 32px 20px 40px; }
+  .vc-pricing-grid { grid-template-columns: 1fr; gap: 16px; }
+  .vc-plan { padding: 24px 20px; }
+
+  /* Marketplace */
+  .vc-marketplace { padding: 60px 20px; }
+  .vc-mp-grid { grid-template-columns: 1fr; }
+
+  /* CTA */
+  .vc-cta { padding: 60px 20px; }
+  .vc-cta-title { font-size: clamp(24px, 6vw, 36px); }
+
+  /* Footer */
+  .vc-footer { padding: 48px 20px 32px; }
+  .vc-footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+}
+
+@media (max-width: 480px) {
+  /* Features — 매우 작은 화면에서는 1열 */
+  .vc-features-grid { grid-template-columns: 1fr; gap: 20px; }
+
+  /* Footer — 1열 */
+  .vc-footer-grid { grid-template-columns: 1fr; }
+}
+
+/* Features 카드 스타일 (기존 없었으면 추가) */
+.vc-feature-card { display: flex; flex-direction: column; }
+.vc-features-sub { color: var(--ink-3); font-size: 16px; margin-top: 8px; }
