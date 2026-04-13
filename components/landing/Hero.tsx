@@ -5,7 +5,8 @@ const t = {
     badge: '의료진을 위한 AI 차팅 플랫폼',
     title1: 'VerbalChart로',
     title2: 'Verbal Charting하세요.',
-    sub: 'EMR 변경없이, 데이터 저장없는 AI 실시간 자동차팅으로 환자분께 더 집중할 수 있습니다.',
+    sub: `EMR 변경없이, 데이터 저장없는
+AI 실시간 자동차팅으로 환자분께 더 집중할 수 있습니다.`,
     recLabel: '실시간 음성 기록',
     soapLabel: 'SOAP 자동 생성',
     patient: '환자', doctor: '의사',
@@ -23,8 +24,8 @@ const t = {
     badge: 'AI charting platform for physicians',
     title1: 'Chart with VerbalChart.',
     title2: 'Focus on your patient.',
-    sub: 'No EMR changes, no data stored. Real-time AI charting so you can focus on what matters.',
-    cta: 'Get started free →',
+    sub: `No EMR changes, no data stored.
+Real-time AI charting so you can focus on what matters.`,
     recLabel: 'Live transcription',
     soapLabel: 'Auto-generated SOAP',
     patient: 'Patient', doctor: 'Doctor',
@@ -54,10 +55,14 @@ export default function Hero({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
           {c.title1}<br />
           <em>{c.title2}</em>
         </h1>
-        <p className="vc-hero-sub vc-fade vc-delay-1">{c.sub}</p>
-        <div className="vc-hero-cta vc-fade vc-delay-2">
-          <Link href="/login" className="vc-btn-primary-lg">{c.cta}</Link>
-        </div>
+
+        {/* sub 두 줄 표시 */}
+        <p
+          className="vc-hero-sub vc-fade vc-delay-1"
+          style={{ whiteSpace: 'pre-line' }}
+        >
+          {c.sub}
+        </p>
       </div>
 
       {/* Right — product preview */}
