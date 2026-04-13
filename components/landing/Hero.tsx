@@ -3,15 +3,10 @@ import Link from 'next/link'
 const t = {
   ko: {
     badge: '한국 의료진을 위한 AI 차팅 플랫폼',
-    title1: '차트 작성은 끝났습니다.',
-    title2: '이제 ',
-    title3: '진료에만',
-    title4: ' 집중하세요.',
-    sub: 'VerbalChart는 진료실의 대화를 SOAP 노트와 KCD 코드로 자동 변환합니다. 기본 사용은 무료, ',
-    subBold: '이유는 아래에서.',
-    cta1: '무료로 시작하기 →',
-    cta2: '왜 무료인가요? →',
-    t1: '가입 즉시 사용', t2: '카드 등록 불필요', t3: 'EMR 변경 불필요',
+    title1: 'VerbalChart로',
+    title2: 'Verbal Charting하세요.',
+    sub: 'EMR 변경없이, 데이터 저장없는 AI 실시간 자동차팅으로 환자분께 더 집중할 수 있습니다.',
+    cta: '무료로 시작하기 →',
     recLabel: '실시간 음성 기록',
     soapLabel: 'SOAP 자동 생성',
     patient: '환자', doctor: '의사',
@@ -27,19 +22,14 @@ const t = {
   },
   en: {
     badge: 'AI charting platform for physicians',
-    title1: 'Charting is done.',
-    title2: 'Focus on ',
-    title3: 'your patient',
-    title4: ', not the keyboard.',
-    sub: 'VerbalChart converts clinical conversations into SOAP notes and diagnosis codes. Free to start — ',
-    subBold: 'see how below.',
-    cta1: 'Start for free →',
-    cta2: 'Why is it free?',
-    t1: 'Start immediately', t2: 'No card required', t3: 'Works with any EMR',
+    title1: 'Chart with VerbalChart.',
+    title2: 'Focus on your patient.',
+    sub: 'No EMR changes, no data stored. Real-time AI charting so you can focus on what matters.',
+    cta: 'Get started free →',
     recLabel: 'Live transcription',
     soapLabel: 'Auto-generated SOAP',
     patient: 'Patient', doctor: 'Doctor',
-    t1text: 'I\'ve had a throbbing headache on the right side for 3 days and feel nauseous.',
+    t1text: 'I\'ve had a throbbing headache on the right side for 3 days.',
     d1text: 'On a scale of 1 to 10, how would you rate the pain?',
     t2text: 'About a 6. I\'ve also become sensitive to light.',
     sText: '3-day right-sided headache (NRS 6/10), nausea, photophobia.',
@@ -61,29 +51,13 @@ export default function Hero({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
           <div className="vc-hero-badge-dot" />
           {c.badge}
         </div>
-        {/* ↓ 폰트 clamp 축소: 28px~40px (기존 36px~52px에서 2단계 축소) */}
         <h1 className="vc-hero-title vc-fade vc-delay-1" style={{ fontSize: 'clamp(28px, 3vw, 40px)' }}>
           {c.title1}<br />
-          {c.title2}<em>{c.title3}</em>{c.title4}
+          <em>{c.title2}</em>
         </h1>
-        <p className="vc-hero-sub vc-fade vc-delay-1">
-          {c.sub}<strong>{c.subBold}</strong>
-        </p>
+        <p className="vc-hero-sub vc-fade vc-delay-1">{c.sub}</p>
         <div className="vc-hero-cta vc-fade vc-delay-2">
-          <Link href="/login" className="vc-btn-primary-lg">{c.cta1}</Link>
-          <a href="#model" className="vc-btn-secondary">{c.cta2}</a>
-        </div>
-        <div className="vc-trust vc-fade vc-delay-3">
-          {[c.t1, c.t2, c.t3].map(item => (
-            <div className="vc-trust-item" key={item}>
-              <div className="vc-trust-check">
-                <svg viewBox="0 0 10 10" width="10" height="10" stroke="#0f3d34" fill="none" strokeWidth="2" strokeLinecap="round">
-                  <polyline points="2,5 4,7 8,3" />
-                </svg>
-              </div>
-              {item}
-            </div>
-          ))}
+          <Link href="/login" className="vc-btn-primary-lg">{c.cta}</Link>
         </div>
       </div>
 
