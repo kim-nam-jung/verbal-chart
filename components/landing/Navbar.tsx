@@ -1,14 +1,27 @@
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/server'
 
 const t = {
-  ko: { product: '제품', model: '비즈니스 모델', security: '보안', pricing: '가격', market: '마켓플레이스', login: '로그인', cta: '무료로 시작하기', notice: 'VerbalChart는 한국 의약품 광고 사전심의 전문매체로 운영됩니다.' },
-  en: { product: 'Product', model: 'Our Model', security: 'Security', pricing: 'Pricing', market: 'Marketplace', login: 'Log in', cta: 'Get started free', notice: 'VerbalChart operates as an accredited medical advertising platform.' },
+  ko: {
+    product: '제품', model: '비즈니스 모델', pricing: '가격', market: '마켓플레이스',
+    login: '로그인', logout: '로그아웃', cta: '무료로 시작하기', dashboard: '차팅 시작',
+    notice: 'VerbalChart는 한국 의약품 광고 사전심의 전문매체로 운영됩니다.',
+  },
+  en: {
+    product: 'Product', model: 'Our Model', pricing: 'Pricing', market: 'Marketplace',
+    login: 'Log in', logout: 'Log out', cta: 'Get started free', dashboard: 'Start charting',
+    notice: 'VerbalChart operates as an accredited medical advertising platform.',
+  },
 }
 
-export default function Navbar({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
+export default async function Navbar({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
   const c = t[lang]
-  const loginPath = '/login'
   const prefix = lang === 'en' ? '/en' : ''
+
+  // 로그인 상태 확인
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const isLoggedIn = !!user
 
   return (
     <>
@@ -49,8 +62,25 @@ export default function Navbar({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
         </ul>
 
         <div className="vc-nav-actions">
-          <Link href={loginPath} className="vc-nav-login">{c.login}</Link>
-          <Link href={loginPath} className="vc-btn-primary">{c.cta}</Link>
+          {isLoggedIn ? (
+            <>
+              {/* 로그인 상태: 차팅 시작 + 로그아웃 */}
+              <Link href="/chart" className="vc-btn-primary">
+                {c.dashboard} →
+              </Link>
+              <form action="/auth/signout" method="post">
+                <button type="submit" className="vc-nav-login">
+                  {c.logout}
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              {/* 비로그인 상태: 로그인 + 무료 시작 */}
+              <Link href="/login" className="vc-nav-login">{c.login}</Link>
+              <Link href="/login" className="vc-btn-primary">{c.cta}</Link>
+            </>
+          )}
         </div>
       </nav>
     </>
