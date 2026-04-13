@@ -14,8 +14,9 @@ interface Props {
 const LEGAL_KEYWORDS = ['동의함', '충분히 설명함', '부작용 설명', '합병증 설명', '이해함', '서명함', '고지함']
 
 function highlightLegal(text: string) {
-  if (!text) return <span className="text-gray-300 text-sm">—</span>
-  let result = text
+  const safeText = typeof text === 'string' ? text : String(text ?? '')
+  if (!safeText) return <span className="text-gray-300 text-sm">—</span>
+  let result = safeText.replace(...)
     .replace(/\[LEGAL\]/g, '<mark class="legal-highlight">[LEGAL]</mark>')
   LEGAL_KEYWORDS.forEach(kw => {
     result = result.replace(new RegExp(kw, 'g'), `<mark class="legal-highlight">${kw}</mark>`)
