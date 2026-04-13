@@ -5,8 +5,9 @@ const t = {
     badge: '의료진을 위한 AI 차팅 플랫폼',
     title1: 'VerbalChart로',
     title2: 'Verbal Charting하세요.',
-    sub: `EMR 변경없이, 데이터 저장없는
-AI 실시간 자동차팅으로 환자분께 더 집중할 수 있습니다.`,
+    sub: `EMR 변경 없이, 데이터 저장 없이
+휴대폰을 마이크로 사용해 웹에서 바로 AI 자동차팅.
+가입 후 바로 사용 가능합니다.`,
     recLabel: '실시간 음성 기록',
     soapLabel: 'SOAP 자동 생성',
     patient: '환자', doctor: '의사',
@@ -25,7 +26,8 @@ AI 실시간 자동차팅으로 환자분께 더 집중할 수 있습니다.`,
     title1: 'Chart with VerbalChart.',
     title2: 'Focus on your patient.',
     sub: `No EMR changes, no data stored.
-Real-time AI charting so you can focus on what matters.`,
+Use your phone as a mic and start AI charting on web.
+Sign up and use instantly.`,
     recLabel: 'Live transcription',
     soapLabel: 'Auto-generated SOAP',
     patient: 'Patient', doctor: 'Doctor',
@@ -43,6 +45,7 @@ Real-time AI charting so you can focus on what matters.`,
 
 export default function Hero({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
   const c = t[lang]
+
   return (
     <section className="vc-hero">
       {/* Left */}
@@ -51,49 +54,79 @@ export default function Hero({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
           <div className="vc-hero-badge-dot" />
           {c.badge}
         </div>
-        <h1 className="vc-hero-title vc-fade vc-delay-1" style={{ fontSize: 'clamp(28px, 3vw, 40px)' }}>
+
+        <h1
+          className="vc-hero-title vc-fade vc-delay-1"
+          style={{ fontSize: 'clamp(28px, 3vw, 40px)' }}
+        >
           {c.title1}<br />
           <em>{c.title2}</em>
         </h1>
 
-        {/* sub 두 줄 표시 */}
+        {/* sub (3줄) */}
         <p
           className="vc-hero-sub vc-fade vc-delay-1"
           style={{ whiteSpace: 'pre-line' }}
         >
           {c.sub}
         </p>
+
+        {/* CTA */}
+        <div className="vc-cta-wrap vc-fade vc-delay-2">
+          <Link href="/signup" className="vc-cta-btn">
+            무료로 시작하기
+          </Link>
+          <p className="vc-cta-sub">
+            별도 결제 없이 바로 사용 가능합니다
+          </p>
+        </div>
       </div>
 
       {/* Right — product preview */}
       <div className="vc-preview vc-fade vc-delay-2">
         <div className="vc-preview-bar">
           <div className="vc-preview-dots">
-            {[0,1,2].map(i => <div key={i} className="vc-preview-dot" />)}
+            {[0, 1, 2].map(i => <div key={i} className="vc-preview-dot" />)}
           </div>
-          <div className="vc-preview-url">app.verbalchart.com / <span>{c.previewUrl}</span></div>
+          <div className="vc-preview-url">
+            app.verbalchart.com / <span>{c.previewUrl}</span>
+          </div>
         </div>
+
         <div className="vc-preview-body">
           <div className="vc-preview-left">
             <div className="vc-section-label">
               {c.recLabel}
-              <div className="vc-rec-badge"><div className="vc-rec-dot" /> REC · 02:47</div>
+              <div className="vc-rec-badge">
+                <div className="vc-rec-dot" /> REC · 02:47
+              </div>
             </div>
+
             <div className="vc-waveform">
               {[14,28,38,20,46,24,34,16,42,12,28,20,36,16,44,26,34].map((h,i) => (
-                <div key={i} className="vc-wave-bar" style={{height:`${h}px`, animationDelay:`${i*0.06}s`}} />
+                <div
+                  key={i}
+                  className="vc-wave-bar"
+                  style={{ height: `${h}px`, animationDelay: `${i*0.06}s` }}
+                />
               ))}
             </div>
+
             <hr className="vc-transcript-divider" />
+
             <div className="vc-speaker">{c.patient}</div>
             <div className="vc-transcript-line">{c.t1text}</div>
+
             <div className="vc-speaker">{c.doctor}</div>
             <div className="vc-transcript-line">{c.d1text}</div>
+
             <div className="vc-speaker">{c.patient}</div>
             <div className="vc-transcript-line">{c.t2text}</div>
           </div>
+
           <div className="vc-preview-right">
             <div className="vc-section-label">{c.soapLabel}</div>
+
             {[
               { label: 'S', text: c.sText },
               { label: 'O', text: c.oText },
@@ -105,10 +138,12 @@ export default function Hero({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
                 <div className="vc-soap-content">{text}</div>
               </div>
             ))}
+
             <div className="vc-kcd-row">
               <span className="vc-kcd-badge">G43.9</span>
               <span className="vc-kcd-badge">R51</span>
             </div>
+
             <button className="vc-copy-btn">{c.copyBtn}</button>
           </div>
         </div>
