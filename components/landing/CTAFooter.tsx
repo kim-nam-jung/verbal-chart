@@ -7,7 +7,7 @@ const ct = {
 
 const ft = {
   ko: {
-    desc: '한국 의료진을 위한 AI 음성 차팅 플랫폼.',
+    desc: '의료진을 위한 AI 음성 차팅 플랫폼.',
     cols: [
       { title: '제품', links: [{ label: '기능', href: '#features' }, { label: '가격', href: '/pricing' }, { label: '마켓플레이스', href: '/marketplace' }, { label: '보안', href: '#' }] },
       { title: '회사', links: [{ label: '비즈니스 모델', href: '#model' }, { label: '특허 정보', href: '#' }, { label: '채용', href: '#' }, { label: '문의', href: '#' }] },
