@@ -6,7 +6,6 @@ const t = {
     title1: 'VerbalChart로',
     title2: 'Verbal Charting하세요.',
     sub: 'EMR 변경없이, 데이터 저장없는 AI 실시간 자동차팅으로 환자분께 더 집중할 수 있습니다.',
-    cta: '무료로 시작하기 →',
     recLabel: '실시간 음성 기록',
     soapLabel: 'SOAP 자동 생성',
     patient: '환자', doctor: '의사',
