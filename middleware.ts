@@ -4,7 +4,8 @@ import { NextResponse, type NextRequest } from 'next/server'
 const PROTECTED_PATHS = ['/chart']
 
 // 지원 국가 - 나머지는 'INTL'로 처리
-const SUPPORTED_COUNTRIES = ['KR', 'US', 'NZ', 'AU']
+// 일본 추가, 중국 제외
+const SUPPORTED_COUNTRIES = ['KR', 'JP', 'US', 'NZ', 'AU']
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
