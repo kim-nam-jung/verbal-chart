@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 const PROTECTED_PATHS = ['/chart']
 
+// 지원 국가 - 나머지는 'INTL'로 처리
+const SUPPORTED_COUNTRIES = ['KR', 'US', 'NZ', 'AU']
+
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
@@ -27,11 +30,25 @@ export async function middleware(request: NextRequest) {
     }
   )
 
+  // ── Geo-IP 국가 감지 ──
+  const country = request.headers.get('x-vercel-ip-country') ?? 'KR' // 로컬 개발 기본값 KR
+  const detectedCountry = SUPPORTED_COUNTRIES.includes(country) ? country : 'INTL'
+
+  // 쿠키에 없을 때만 세팅 (사용자가 직접 바꾼 경우 유지)
+  const existingCountry = request.cookies.get('vc-country')?.value
+  if (!existingCountry) {
+    supabaseResponse.cookies.set('vc-country', detectedCountry, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 30, // 30일
+      sameSite: 'lax',
+    })
+  }
+
+  // ── Auth 체크 ──
   const { data: { user } } = await supabase.auth.getUser()
-
   const { pathname } = request.nextUrl
-  const isProtected = PROTECTED_PATHS.some(p => pathname.startsWith(p))
 
+  const isProtected = PROTECTED_PATHS.some(p => pathname.startsWith(p))
   if (isProtected && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
