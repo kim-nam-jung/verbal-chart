@@ -10,9 +10,7 @@ const COPY = {
     login: '로그인', signup: '회원가입', namePlaceholder: '이름 (예: 홍길동 원장)',
     emailPlaceholder: '이메일', passwordPlaceholder: '비밀번호 (8자 이상)',
     googleBtn: 'Google로 계속하기', orLabel: '또는 이메일로',
-    submitLogin: '로그인', submitSignup: '회원가입', loading: '처리 중...',
-    emailVerify: '가입 확인 이메일을 발송했습니다. 이메일을 확인해 주세요.',
-    alreadyUsed: '이미 사용 중인 이메일입니다.',
+    submitLogin: '로그인', loading: '처리 중...',
     wrongCredential: '이메일 또는 비밀번호가 올바르지 않습니다.',
     terms: '가입 시 개인정보 처리방침에 동의하는 것으로 간주됩니다.',
     socialPending: '카카오·네이버 로그인은 준비 중입니다',
@@ -21,9 +19,7 @@ const COPY = {
     login: 'ログイン', signup: '新規登録', namePlaceholder: 'お名前 (例: 山田 太郎 先生)',
     emailPlaceholder: 'メールアドレス', passwordPlaceholder: 'パスワード (8文字以上)',
     googleBtn: 'Googleで続ける', orLabel: 'またはメールで',
-    submitLogin: 'ログイン', submitSignup: '登録する', loading: '処理中...',
-    emailVerify: '確認メールを送信しました。メールをご確認ください。',
-    alreadyUsed: 'このメールアドレスはすでに登録されています。',
+    submitLogin: 'ログイン', loading: '処理中...',
     wrongCredential: 'メールアドレスまたはパスワードが正しくありません。',
     terms: '登録することで、プライバシーポリシーに同意したものとみなされます。',
     socialPending: null,
@@ -32,9 +28,7 @@ const COPY = {
     login: 'Log In', signup: 'Sign Up', namePlaceholder: 'Full name (e.g. Dr. Jane Smith)',
     emailPlaceholder: 'Email', passwordPlaceholder: 'Password (min. 8 characters)',
     googleBtn: 'Continue with Google', orLabel: 'or continue with email',
-    submitLogin: 'Log In', submitSignup: 'Create Account', loading: 'Processing...',
-    emailVerify: 'A confirmation email has been sent. Please check your inbox.',
-    alreadyUsed: 'This email is already registered.',
+    submitLogin: 'Log In', loading: 'Processing...',
     wrongCredential: 'Incorrect email or password.',
     terms: 'By signing up, you agree to our Privacy Policy.',
     socialPending: null,
@@ -52,10 +46,8 @@ export default function LoginForm({ country }: { country: Country }) {
   const supabase = createClient()
   const copy = getCopy(country)
 
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -64,25 +56,12 @@ export default function LoginForm({ country }: { country: Country }) {
     setLoading(true)
     setError('')
 
-    if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { name, country } },
-      })
-      if (error) {
-        setError(error.message === 'User already registered'
-          ? copy.alreadyUsed : error.message)
-      } else {
-        alert(copy.emailVerify)
-      }
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) {
+      setError(copy.wrongCredential)
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) {
-        setError(copy.wrongCredential)
-      } else {
-        router.push('/chart')
-        router.refresh()
-      }
+      router.push('/chart')
+      router.refresh()
     }
     setLoading(false)
   }
@@ -99,13 +78,16 @@ export default function LoginForm({ country }: { country: Country }) {
     <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
       {/* 탭 */}
       <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
-        {(['login', 'signup'] as const).map(m => (
-          <button key={m} onClick={() => setMode(m)}
-            className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all
-              ${mode === m ? 'bg-white shadow text-green-700' : 'text-gray-500'}`}>
-            {m === 'login' ? copy.login : copy.signup}
-          </button>
-        ))}
+        <button
+          onClick={() => {/* 이미 로그인 페이지 */}}
+          className="flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-white shadow text-green-700">
+          {copy.login}
+        </button>
+        <button
+          onClick={() => router.push('/signup')}
+          className="flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-500 hover:text-gray-700">
+          {copy.signup}
+        </button>
       </div>
 
       {/* 소셜 로그인 */}
@@ -121,7 +103,6 @@ export default function LoginForm({ country }: { country: Country }) {
           {copy.googleBtn}
         </button>
 
-        {/* KR 전용: 카카오/네이버 예정 안내 */}
         {copy.socialPending && (
           <p className="text-xs text-center text-gray-400">{copy.socialPending}</p>
         )}
@@ -134,13 +115,8 @@ export default function LoginForm({ country }: { country: Country }) {
         <div className="flex-1 h-px bg-gray-200" />
       </div>
 
-      {/* 이메일 폼 */}
+      {/* 이메일 로그인 폼 */}
       <form onSubmit={handleEmail} className="space-y-3">
-        {mode === 'signup' && (
-          <input required type="text" placeholder={copy.namePlaceholder}
-            value={name} onChange={e => setName(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500"/>
-        )}
         <input required type="email" placeholder={copy.emailPlaceholder}
           value={email} onChange={e => setEmail(e.target.value)}
           className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500"/>
@@ -152,7 +128,7 @@ export default function LoginForm({ country }: { country: Country }) {
 
         <button type="submit" disabled={loading}
           className="w-full bg-green-700 text-white py-3 rounded-xl font-semibold text-sm hover:bg-green-800 transition-colors disabled:opacity-60">
-          {loading ? copy.loading : mode === 'login' ? copy.submitLogin : copy.submitSignup}
+          {loading ? copy.loading : copy.submitLogin}
         </button>
       </form>
 
