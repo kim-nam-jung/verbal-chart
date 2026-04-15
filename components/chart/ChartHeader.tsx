@@ -14,12 +14,14 @@ interface Props {
   onStop: () => void
   onReset: () => void
   onCopyAll: () => void
+  creditMinutes: number | null
 }
 
 export default function ChartHeader({
   userName, isRecording, isProcessing,
   specialty, onSpecialtyChange,
   onStart, onStop, onReset, onCopyAll,
+  creditMinutes,
 }: Props) {
   const router = useRouter()
   const supabase = createClient()
@@ -28,6 +30,14 @@ export default function ChartHeader({
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const currentSpecialty = SPECIALTIES.find(s => s.id === specialty) ?? SPECIALTIES[0]
+
+  // 크레딧 상태 색상
+  const creditColor = () => {
+    if (creditMinutes === null) return 'text-gray-400'
+    if (creditMinutes <= 10) return 'text-red-500'
+    if (creditMinutes <= 30) return 'text-amber-500'
+    return 'text-green-600'
+  }
 
   // 외부 클릭 시 드롭다운 닫기
   useEffect(() => {
@@ -65,7 +75,7 @@ export default function ChartHeader({
   return (
     <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shrink-0">
       <div className="flex items-center gap-3">
-        <span className="text-lg font-bold text-blue-600">VerbalChart</span>
+        <span className="text-lg font-bold text-green-800">VerbalChart</span>
         <span className="text-sm text-gray-500">{userName}</span>
 
         {/* 전문과 드롭다운 */}
@@ -76,11 +86,11 @@ export default function ChartHeader({
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors
               ${isRecording
                 ? 'border-gray-100 bg-gray-50 text-gray-400 cursor-not-allowed'
-                : 'border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100'
+                : 'border-green-100 bg-green-50 text-green-700 hover:bg-green-100'
               }`}
           >
             {saving ? (
-              <span className="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+              <span className="w-3 h-3 border-2 border-green-400 border-t-transparent rounded-full animate-spin" />
             ) : (
               <span>🏥</span>
             )}
@@ -100,12 +110,12 @@ export default function ChartHeader({
                   onClick={() => handleSpecialtySelect(sp.id)}
                   className={`w-full text-left px-3 py-2 text-xs transition-colors flex items-center justify-between
                     ${sp.id === specialty
-                      ? 'bg-blue-50 text-blue-600 font-semibold'
+                      ? 'bg-green-50 text-green-700 font-semibold'
                       : 'text-gray-700 hover:bg-gray-50'
                     }`}
                 >
                   {sp.name}
-                  {sp.id === specialty && <span className="text-blue-400">✓</span>}
+                  {sp.id === specialty && <span className="text-green-500">✓</span>}
                 </button>
               ))}
             </div>
@@ -113,14 +123,40 @@ export default function ChartHeader({
         </div>
 
         {isProcessing && (
-          <span className="flex items-center gap-1.5 text-xs text-blue-500">
-            <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse2" />
+          <span className="flex items-center gap-1.5 text-xs text-green-600">
+            <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse2" />
             AI 분석 중...
           </span>
         )}
       </div>
 
       <div className="flex items-center gap-2">
+
+        {/* 잔여 크레딧 표시 */}
+        {creditMinutes !== null && (
+          <a
+            href="/charge"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors
+              ${creditMinutes <= 10
+                ? 'border-red-200 bg-red-50 text-red-500 hover:bg-red-100'
+                : creditMinutes <= 30
+                  ? 'border-amber-200 bg-amber-50 text-amber-600 hover:bg-amber-100'
+                  : 'border-gray-100 bg-gray-50 text-gray-500 hover:bg-gray-100'
+              }`}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+            <span className={creditColor()}>
+              {creditMinutes}분 남음
+            </span>
+            {creditMinutes <= 30 && (
+              <span className="text-xs opacity-70">충전 →</span>
+            )}
+          </a>
+        )}
+
         <span className="hidden md:block text-xs text-gray-400 mr-2">⌘ + Enter = 전체 복사</span>
         <button onClick={onCopyAll}
           className="px-3 py-1.5 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors font-medium">
@@ -138,7 +174,7 @@ export default function ChartHeader({
           </button>
         ) : (
           <button onClick={onStart}
-            className="flex items-center gap-2 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition-colors">
+            className="flex items-center gap-2 px-4 py-1.5 bg-green-700 hover:bg-green-800 text-white rounded-lg text-sm font-semibold transition-colors">
             <span className="w-2 h-2 bg-red-400 rounded-full animate-pulse2" />
             진료 시작
           </button>
