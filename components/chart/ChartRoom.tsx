@@ -6,6 +6,7 @@ import TranscriptPanel from './TranscriptPanel'
 import SoapPanel from './SoapPanel'
 import DecisionPanel from './DecisionPanel'
 import ChartHeader from './ChartHeader'
+import MicBridgeButton from '../charting/MicBridgeButton'
 import { DEFAULT_SPECIALTY_ID } from '@/lib/specialties'
 
 const emptySoap: SoapNote = { subjective: '', objective: '', assessment: '', plan: '' }
@@ -23,6 +24,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
   const [transcribeError, setTranscribeError] = useState(false)
   const [specialty, setSpecialty] = useState(DEFAULT_SPECIALTY_ID)
   const [creditMinutes, setCreditMinutes] = useState<number | null>(null)
+  const [micMode, setMicMode] = useState<'local' | 'mobile'>('local')
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
@@ -59,7 +61,6 @@ export default function ChartRoom({ userName }: { userName: string }) {
       .catch(() => {})
   }, [])
 
-  // specialty 변경 시 ref도 동기화
   const handleSpecialtyChange = useCallback((id: string) => {
     setSpecialty(id)
     specialtyRef.current = id
@@ -141,7 +142,6 @@ export default function ChartRoom({ userName }: { userName: string }) {
         setTranscript(prev => prev ? `${prev} ${data.text.trim()}` : data.text.trim())
         failCountRef.current = 0
         setTranscribeError(false)
-        // 크레딧 차감 후 잔여 크레딧 업데이트
         setCreditMinutes(prev => prev !== null ? Math.max(0, prev - 1) : null)
       }
     } catch {
@@ -153,6 +153,9 @@ export default function ChartRoom({ userName }: { userName: string }) {
   }
 
   const startRecording = async () => {
+    // 모바일 마이크 연결 중엔 PC 마이크 사용 불가
+    if (micMode === 'mobile') return
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mimeType = getSupportedMimeType()
@@ -211,7 +214,6 @@ export default function ChartRoom({ userName }: { userName: string }) {
     setIsRecording(false)
     if (transcript.trim()) updateSoap(transcript)
 
-    // 진료 종료 후 서버에서 정확한 잔여 크레딧 재조회
     fetch('/api/user/credits')
       .then(r => r.json())
       .then(data => {
@@ -221,6 +223,12 @@ export default function ChartRoom({ userName }: { userName: string }) {
       })
       .catch(() => {})
   }
+
+  // 모바일 마이크에서 받은 transcript 처리
+  const handleMobileTranscript = useCallback((text: string) => {
+    setTranscript(prev => prev ? `${prev} ${text}` : text)
+    setCreditMinutes(prev => prev !== null ? Math.max(0, prev - 1) : null)
+  }, [])
 
   const copyAll = useCallback(() => {
     const soapText = `[S] ${soap.subjective}\n[O] ${soap.objective}\n[A] ${soap.assessment}\n[P] ${soap.plan}`
@@ -253,11 +261,25 @@ export default function ChartRoom({ userName }: { userName: string }) {
         onCopyAll={copyAll}
         creditMinutes={creditMinutes}
       />
+
+      {/* 모바일 마이크 버튼 */}
+      <div className="px-3 pt-2 pb-1 flex items-center gap-2">
+        <MicBridgeButton
+          onTranscript={handleMobileTranscript}
+          onModeChange={setMicMode}
+          disabled={isRecording}
+        />
+        {micMode === 'mobile' && (
+          <span className="text-xs text-gray-400">PC 마이크 비활성화됨</span>
+        )}
+      </div>
+
       {transcribeError && (
         <div className="bg-red-50 border-b border-red-200 px-4 py-2 text-xs text-red-600 flex items-center gap-2">
           ⚠️ 음성 인식에 문제가 발생했습니다. 녹음을 중지 후 다시 시작해주세요.
         </div>
       )}
+
       <div className="flex-1 flex gap-3 p-3 min-h-0">
         <div className="w-[25%] min-w-0">
           <TranscriptPanel transcript={transcript} interimText={interimText} isRecording={isRecording} />
