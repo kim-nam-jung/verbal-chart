@@ -250,16 +250,17 @@ export default function ChartRoom({ userName }: { userName: string }) {
   return (
     <div className="h-screen flex flex-col bg-gray-50 overflow-hidden">
       <ChartHeader
-        userName={userName}
-        isRecording={isRecording}
-        isProcessing={isProcessing}
-        specialty={specialty}
-        onSpecialtyChange={handleSpecialtyChange}
-        onStart={startRecording}
-        onStop={stopRecording}
-        onReset={reset}
-        onCopyAll={copyAll}
-        creditMinutes={creditMinutes}
+       userName={userName}
+       isRecording={isRecording}
+       isProcessing={isProcessing}
+       specialty={specialty}
+       onSpecialtyChange={handleSpecialtyChange}
+       onStart={startRecording}
+       onStop={stopRecording}
+       onReset={reset}
+       onCopyAll={copyAll}
+       creditMinutes={creditMinutes}
+       disableLocalMic={micMode === 'mobile'}  // 이 줄 추가
       />
 
       {/* 모바일 마이크 버튼 */}
