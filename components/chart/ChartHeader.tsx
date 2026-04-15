@@ -15,7 +15,7 @@ interface Props {
   onReset: () => void
   onCopyAll: () => void
   creditMinutes: number | null
-  disableLocalMic?: boolean  // 모바일 마이크 연결 중엔 PC 녹음 버튼 비활성화
+  disableLocalMic?: boolean
 }
 
 export default function ChartHeader({
@@ -78,7 +78,6 @@ export default function ChartHeader({
         <span className="text-lg font-bold text-green-800">VerbalChart</span>
         <span className="text-sm text-gray-500">{userName}</span>
 
-        {/* 전문과 드롭다운 */}
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setOpen(prev => !prev)}
@@ -131,8 +130,6 @@ export default function ChartHeader({
       </div>
 
       <div className="flex items-center gap-2">
-
-        {/* 잔여 크레딧 표시 */}
         {creditMinutes !== null && (
           
             href="/charge"
