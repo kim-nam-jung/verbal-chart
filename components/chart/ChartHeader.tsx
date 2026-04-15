@@ -15,6 +15,7 @@ interface Props {
   onReset: () => void
   onCopyAll: () => void
   creditMinutes: number | null
+  disableLocalMic?: boolean  // 모바일 마이크 연결 중엔 PC 녹음 버튼 비활성화
 }
 
 export default function ChartHeader({
@@ -22,6 +23,7 @@ export default function ChartHeader({
   specialty, onSpecialtyChange,
   onStart, onStop, onReset, onCopyAll,
   creditMinutes,
+  disableLocalMic = false,
 }: Props) {
   const router = useRouter()
   const supabase = createClient()
@@ -31,7 +33,6 @@ export default function ChartHeader({
 
   const currentSpecialty = SPECIALTIES.find(s => s.id === specialty) ?? SPECIALTIES[0]
 
-  // 크레딧 상태 색상
   const creditColor = () => {
     if (creditMinutes === null) return 'text-gray-400'
     if (creditMinutes <= 10) return 'text-red-500'
@@ -39,7 +40,6 @@ export default function ChartHeader({
     return 'text-green-600'
   }
 
-  // 외부 클릭 시 드롭다운 닫기
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -134,7 +134,7 @@ export default function ChartHeader({
 
         {/* 잔여 크레딧 표시 */}
         {creditMinutes !== null && (
-          <a
+          
             href="/charge"
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors
               ${creditMinutes <= 10
@@ -166,6 +166,7 @@ export default function ChartHeader({
           className="px-3 py-1.5 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors font-medium">
           🔄 초기화
         </button>
+
         {isRecording ? (
           <button onClick={onStop}
             className="flex items-center gap-2 px-4 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-semibold transition-colors">
@@ -173,12 +174,21 @@ export default function ChartHeader({
             진료 종료
           </button>
         ) : (
-          <button onClick={onStart}
-            className="flex items-center gap-2 px-4 py-1.5 bg-green-700 hover:bg-green-800 text-white rounded-lg text-sm font-semibold transition-colors">
-            <span className="w-2 h-2 bg-red-400 rounded-full animate-pulse2" />
+          <button
+            onClick={onStart}
+            disabled={disableLocalMic}
+            title={disableLocalMic ? '모바일 마이크 연결 중 — PC 마이크 사용 불가' : undefined}
+            className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors
+              ${disableLocalMic
+                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                : 'bg-green-700 hover:bg-green-800 text-white'
+              }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${disableLocalMic ? 'bg-gray-400' : 'bg-red-400 animate-pulse2'}`} />
             진료 시작
           </button>
         )}
+
         <button onClick={handleSignOut}
           className="ml-2 text-xs text-gray-400 hover:text-gray-600 transition-colors">
           로그아웃
