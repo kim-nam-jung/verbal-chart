@@ -6,19 +6,18 @@ import { createClient } from '@/lib/supabase/client'
 type Status = 'idle' | 'waiting' | 'connected' | 'ended'
 
 interface Props {
-  onTranscript: (text: string) => void  // ChartRoom에서 받아서 기존 플로우로 넘김
+  onTranscript: (text: string) => void
+  onModeChange?: (mode: 'local' | 'mobile') => void
   disabled?: boolean
 }
 
-export default function MicBridgeButton({ onTranscript, disabled }: Props) {
+export default function MicBridgeButton({ onTranscript, onModeChange, disabled }: Props) {
   const [status, setStatus] = useState<Status>('idle')
   const [sessionId, setSessionId] = useState<string | null>(null)
   const supabase = createClient()
 
-  // 세션 시작
   async function startSession() {
     setStatus('waiting')
-
     const res = await fetch('/api/mic-session/create', { method: 'POST' })
     if (!res.ok) {
       setStatus('idle')
@@ -28,7 +27,6 @@ export default function MicBridgeButton({ onTranscript, disabled }: Props) {
     setSessionId(session_id)
   }
 
-  // 세션 종료
   async function endSession() {
     if (!sessionId) return
     await supabase
@@ -37,9 +35,10 @@ export default function MicBridgeButton({ onTranscript, disabled }: Props) {
       .eq('id', sessionId)
     setStatus('idle')
     setSessionId(null)
+    onModeChange?.('local')
   }
 
-  // Realtime 구독: 폰이 connected로 바꾸면 감지
+  // 폰이 connected로 바꾸면 감지
   useEffect(() => {
     if (!sessionId) return
 
@@ -56,7 +55,13 @@ export default function MicBridgeButton({ onTranscript, disabled }: Props) {
         (payload) => {
           const newStatus = payload.new.status as Status
           setStatus(newStatus)
-          if (newStatus === 'ended') setSessionId(null)
+          if (newStatus === 'connected') {
+            onModeChange?.('mobile')
+          }
+          if (newStatus === 'ended') {
+            setSessionId(null)
+            onModeChange?.('local')
+          }
         }
       )
       .subscribe()
@@ -64,7 +69,7 @@ export default function MicBridgeButton({ onTranscript, disabled }: Props) {
     return () => { supabase.removeChannel(channel) }
   }, [sessionId])
 
-  // Realtime 구독: 폰이 보낸 transcript 수신
+  // 폰이 보낸 transcript 수신
   useEffect(() => {
     if (!sessionId || status !== 'connected') return
 
@@ -80,7 +85,6 @@ export default function MicBridgeButton({ onTranscript, disabled }: Props) {
     return () => { supabase.removeChannel(channel) }
   }, [sessionId, status])
 
-  // UI
   if (status === 'idle') {
     return (
       <button
