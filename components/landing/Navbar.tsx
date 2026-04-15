@@ -58,7 +58,7 @@ export default async function Navbar({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
           <li><a href="#features">{c.product}</a></li>
           <li><Link href={prefix + '/model'}>{c.model}</Link></li>
           <li><Link href={prefix + '/pricing'}>{c.pricing}</Link></li>
-          <li><a href="#marketplace">{c.market}</a></li>
+          <li><Link href={prefix + '/marketplace'}>{c.market}</Link></li>
         </ul>
 
         <div className="vc-nav-actions">
