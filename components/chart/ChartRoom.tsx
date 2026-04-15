@@ -22,6 +22,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
   const [isProcessing, setIsProcessing] = useState(false)
   const [transcribeError, setTranscribeError] = useState(false)
   const [specialty, setSpecialty] = useState(DEFAULT_SPECIALTY_ID)
+  const [creditMinutes, setCreditMinutes] = useState<number | null>(null)
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
@@ -41,6 +42,18 @@ export default function ChartRoom({ userName }: { userName: string }) {
         if (data.specialty) {
           setSpecialty(data.specialty)
           specialtyRef.current = data.specialty
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  // 잔여 크레딧 불러오기
+  useEffect(() => {
+    fetch('/api/user/credits')
+      .then(r => r.json())
+      .then(data => {
+        if (typeof data.remainingMinutes === 'number') {
+          setCreditMinutes(data.remainingMinutes)
         }
       })
       .catch(() => {})
@@ -128,6 +141,8 @@ export default function ChartRoom({ userName }: { userName: string }) {
         setTranscript(prev => prev ? `${prev} ${data.text.trim()}` : data.text.trim())
         failCountRef.current = 0
         setTranscribeError(false)
+        // 크레딧 차감 후 잔여 크레딧 업데이트
+        setCreditMinutes(prev => prev !== null ? Math.max(0, prev - 1) : null)
       }
     } catch {
       failCountRef.current += 1
@@ -195,6 +210,16 @@ export default function ChartRoom({ userName }: { userName: string }) {
     cancel()
     setIsRecording(false)
     if (transcript.trim()) updateSoap(transcript)
+
+    // 진료 종료 후 서버에서 정확한 잔여 크레딧 재조회
+    fetch('/api/user/credits')
+      .then(r => r.json())
+      .then(data => {
+        if (typeof data.remainingMinutes === 'number') {
+          setCreditMinutes(data.remainingMinutes)
+        }
+      })
+      .catch(() => {})
   }
 
   const copyAll = useCallback(() => {
@@ -226,6 +251,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
         onStop={stopRecording}
         onReset={reset}
         onCopyAll={copyAll}
+        creditMinutes={creditMinutes}
       />
       {transcribeError && (
         <div className="bg-red-50 border-b border-red-200 px-4 py-2 text-xs text-red-600 flex items-center gap-2">
