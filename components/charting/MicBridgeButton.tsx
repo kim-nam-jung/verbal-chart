@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 type Status = 'idle' | 'waiting' | 'connected' | 'ended'
@@ -15,7 +15,47 @@ export default function MicBridgeButton({ onTranscript, onModeChange, disabled }
   const [status, setStatus] = useState<Status>('idle')
   const [sessionId, setSessionId] = useState<string | null>(null)
   const supabase = createClient()
+  const userIdRef = useRef<string | null>(null)
 
+  // 로그인 유저 ID 가져오기
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      userIdRef.current = data.user?.id ?? null
+    })
+  }, [])
+
+  // 폰이 먼저 세션 생성한 경우 PC가 감지
+  useEffect(() => {
+    if (status !== 'idle') return
+
+    const channel = supabase
+      .channel('phone-initiated-sessions')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'mic_sessions',
+        },
+        (payload) => {
+          const session = payload.new
+          // 내 계정의 세션이고 폰이 직접 connected로 만든 경우
+          if (
+            session.user_id === userIdRef.current &&
+            session.status === 'connected'
+          ) {
+            setSessionId(session.id)
+            setStatus('connected')
+            onModeChange?.('mobile')
+          }
+        }
+      )
+      .subscribe()
+
+    return () => { supabase.removeChannel(channel) }
+  }, [status])
+
+  // PC가 먼저 세션 생성
   async function startSession() {
     setStatus('waiting')
     const res = await fetch('/api/mic-session/create', { method: 'POST' })
@@ -27,6 +67,7 @@ export default function MicBridgeButton({ onTranscript, onModeChange, disabled }
     setSessionId(session_id)
   }
 
+  // 세션 종료
   async function endSession() {
     if (!sessionId) return
     await supabase
@@ -38,7 +79,7 @@ export default function MicBridgeButton({ onTranscript, onModeChange, disabled }
     onModeChange?.('local')
   }
 
-  // 폰이 connected로 바꾸면 감지
+  // PC가 만든 세션 → 폰이 connected로 바꾸면 감지
   useEffect(() => {
     if (!sessionId) return
 
@@ -55,9 +96,7 @@ export default function MicBridgeButton({ onTranscript, onModeChange, disabled }
         (payload) => {
           const newStatus = payload.new.status as Status
           setStatus(newStatus)
-          if (newStatus === 'connected') {
-            onModeChange?.('mobile')
-          }
+          if (newStatus === 'connected') onModeChange?.('mobile')
           if (newStatus === 'ended') {
             setSessionId(null)
             onModeChange?.('local')
@@ -69,7 +108,7 @@ export default function MicBridgeButton({ onTranscript, onModeChange, disabled }
     return () => { supabase.removeChannel(channel) }
   }, [sessionId])
 
-  // 폰이 보낸 transcript 수신
+  // transcript 수신
   useEffect(() => {
     if (!sessionId || status !== 'connected') return
 
