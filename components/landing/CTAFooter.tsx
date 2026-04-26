@@ -10,7 +10,6 @@ const ft = {
     desc: '의료진을 위한 AI 음성 차팅 플랫폼.',
     cols: [
       { title: '제품', links: [{ label: '기능', href: '#features' }, { label: '가격', href: '/pricing' }, { label: '마켓플레이스', href: '/marketplace' }, { label: '보안', href: '#' }] },
-      { title: '회사', links: [{ label: '비즈니스 모델', href: '#model' }, { label: '특허 정보', href: '#' }, { label: '채용', href: '#' }, { label: '문의', href: '#' }] },
       { title: '법적', links: [{ label: '이용약관', href: '#' }, { label: '개인정보처리방침', href: '#' }] },
     ],
     copy: '© 2026 Raphae Inc. All rights reserved.',
@@ -19,7 +18,6 @@ const ft = {
     desc: 'AI voice charting platform for physicians.',
     cols: [
       { title: 'Product', links: [{ label: 'Features', href: '#features' }, { label: 'Pricing', href: '/en/pricing' }, { label: 'Marketplace', href: '/en/marketplace' }, { label: 'Security', href: '#' }] },
-      { title: 'Company', links: [{ label: 'Our model', href: '#model' }, { label: 'Patents', href: '#' }, { label: 'Careers', href: '#' }, { label: 'Contact', href: '#' }] },
       { title: 'Legal', links: [{ label: 'Terms of service', href: '#' }, { label: 'Privacy policy', href: '#' }] },
     ],
     copy: '© 2026 Raphae Inc. All rights reserved.',
