@@ -75,7 +75,12 @@ export default function ChartHeader({
   return (
     <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shrink-0">
       <div className="flex items-center gap-3">
-        <span className="text-lg font-bold text-green-800">VerbalChart</span>
+        <button
+          onClick={() => router.push('/')}
+          className="text-lg font-bold text-green-800 hover:text-green-600 transition-colors cursor-pointer"
+        >
+          VerbalChart
+        </button>
         <span className="text-sm text-gray-500">{userName}</span>
 
         <div className="relative" ref={dropdownRef}>
@@ -131,7 +136,7 @@ export default function ChartHeader({
 
       <div className="flex items-center gap-2">
         {creditMinutes !== null && (
-          <a
+          
             href="/charge"
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors
               ${creditMinutes <= 10
