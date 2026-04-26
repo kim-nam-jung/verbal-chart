@@ -159,6 +159,9 @@ export default function ChartHeader({
           </a>
         )}
 
+        <a href="/presets" className="px-3 py-1.5 text-xs text-green-700 hover:text-green-900 font-medium transition-colors">
+          내 프리셋
+        </a>
         <span className="hidden md:block text-xs text-gray-400 mr-2">⌘ + Enter = 전체 복사</span>
         <button onClick={onCopyAll}
           className="px-3 py-1.5 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors font-medium">

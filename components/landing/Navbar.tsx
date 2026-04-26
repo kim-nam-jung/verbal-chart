@@ -4,12 +4,12 @@ import { createClient } from '@/lib/supabase/server'
 const t = {
   ko: {
     product: '제품', pricing: '가격', market: '마켓플레이스',
-    login: '로그인', logout: '로그아웃', cta: '무료로 시작하기', dashboard: '차팅 시작',
+    login: '로그인', logout: '로그아웃', cta: '무료로 시작하기', dashboard: '차팅 시작', presets: '내 프리셋',
     notice: 'VerbalChart는 한국 의약품 광고 사전심의 전문매체로 운영됩니다.',
   },
   en: {
     product: 'Product', pricing: 'Pricing', market: 'Marketplace',
-    login: 'Log in', logout: 'Log out', cta: 'Get started free', dashboard: 'Start charting',
+    login: 'Log in', logout: 'Log out', cta: 'Get started free', dashboard: 'Start charting', presets: 'My Presets',
     notice: 'VerbalChart operates as an accredited medical advertising platform.',
   },
 }
@@ -62,6 +62,9 @@ export default async function Navbar({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
         <div className="vc-nav-actions">
           {isLoggedIn ? (
             <>
+              <Link href="/presets" className="vc-nav-login">
+                {c.presets}
+              </Link>
               <Link href="/chart" className="vc-btn-primary">
                 {c.dashboard} →
               </Link>
