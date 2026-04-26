@@ -6,6 +6,7 @@ import TranscriptPanel from './TranscriptPanel'
 import SoapPanel from './SoapPanel'
 import DecisionPanel from './DecisionPanel'
 import ChartHeader from './ChartHeader'
+import PresetPanel from './PresetPanel'
 import MicBridgeButton from '../charting/MicBridgeButton'
 import { DEFAULT_SPECIALTY_ID } from '@/lib/specialties'
 
@@ -36,7 +37,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
   const specialtyRef = useRef(specialty)
   const { debounce, cancel } = useAdaptiveDebounce()
 
-  // 로그인 시 저장된 specialty 불러오기
+  // 저장된 specialty 불러오기
   useEffect(() => {
     fetch('/api/user/specialty')
       .then(r => r.json())
@@ -153,9 +154,7 @@ export default function ChartRoom({ userName }: { userName: string }) {
   }
 
   const startRecording = async () => {
-    // 모바일 마이크 연결 중엔 PC 마이크 사용 불가
     if (micMode === 'mobile') return
-
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mimeType = getSupportedMimeType()
@@ -166,7 +165,10 @@ export default function ChartRoom({ userName }: { userName: string }) {
       failCountRef.current = 0
       setTranscribeError(false)
 
-      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream)
+
       recorder.ondataavailable = e => {
         if (e.data && e.data.size > 0) {
           if (!headerChunkRef.current) headerChunkRef.current = e.data
@@ -224,7 +226,6 @@ export default function ChartRoom({ userName }: { userName: string }) {
       .catch(() => {})
   }
 
-  // 모바일 마이크에서 받은 transcript 처리
   const handleMobileTranscript = useCallback((text: string) => {
     setTranscript(prev => prev ? `${prev} ${text}` : text)
     setCreditMinutes(prev => prev !== null ? Math.max(0, prev - 1) : null)
@@ -250,21 +251,21 @@ export default function ChartRoom({ userName }: { userName: string }) {
   return (
     <div className="h-screen flex flex-col bg-gray-50 overflow-hidden">
       <ChartHeader
-       userName={userName}
-       isRecording={isRecording}
-       isProcessing={isProcessing}
-       specialty={specialty}
-       onSpecialtyChange={handleSpecialtyChange}
-       onStart={startRecording}
-       onStop={stopRecording}
-       onReset={reset}
-       onCopyAll={copyAll}
-       creditMinutes={creditMinutes}
-       disableLocalMic={micMode === 'mobile'}  // 이 줄 추가
+        userName={userName}
+        isRecording={isRecording}
+        isProcessing={isProcessing}
+        specialty={specialty}
+        onSpecialtyChange={handleSpecialtyChange}
+        onStart={startRecording}
+        onStop={stopRecording}
+        onReset={reset}
+        onCopyAll={copyAll}
+        creditMinutes={creditMinutes}
+        disableLocalMic={micMode === 'mobile'}
       />
 
       {/* 모바일 마이크 버튼 */}
-      <div className="px-3 pt-2 pb-1 flex items-center gap-2">
+      <div className="px-3 pt-2 pb-1 flex items-center gap-2 shrink-0">
         <MicBridgeButton
           onTranscript={handleMobileTranscript}
           onModeChange={setMicMode}
@@ -276,21 +277,48 @@ export default function ChartRoom({ userName }: { userName: string }) {
       </div>
 
       {transcribeError && (
-        <div className="bg-red-50 border-b border-red-200 px-4 py-2 text-xs text-red-600 flex items-center gap-2">
+        <div className="bg-red-50 border-b border-red-200 px-4 py-2 text-xs text-red-600 flex items-center gap-2 shrink-0">
           ⚠️ 음성 인식에 문제가 발생했습니다. 녹음을 중지 후 다시 시작해주세요.
         </div>
       )}
 
+      {/* 3단 레이아웃 */}
       <div className="flex-1 flex gap-3 p-3 min-h-0">
-        <div className="w-[25%] min-w-0">
-          <TranscriptPanel transcript={transcript} interimText={interimText} isRecording={isRecording} />
+
+        {/* 1열: 실시간 전사 (스크롤) + KCD + DUR */}
+        <div className="w-[25%] min-w-0 flex flex-col gap-3 min-h-0">
+          {/* 전사 패널 - flex-1로 남은 공간 채움 */}
+          <div className="flex-1 min-h-0">
+            <TranscriptPanel
+              transcript={transcript}
+              interimText={interimText}
+              isRecording={isRecording}
+            />
+          </div>
+          {/* KCD + DUR - 하단 고정, 최대 높이 제한 */}
+          <div className="shrink-0 max-h-[45vh]">
+            <DecisionPanel kcdCodes={kcdCodes} durWarnings={durWarnings} />
+          </div>
         </div>
-        <div className="w-[50%] min-w-0">
-          <SoapPanel soap={soap} isUpdated={soapUpdated} isRecording={isRecording} cds={cds} />
+
+        {/* 2열: SOAP 노트 */}
+        <div className="w-[45%] min-w-0">
+          <SoapPanel
+            soap={soap}
+            isUpdated={soapUpdated}
+            isRecording={isRecording}
+            cds={cds}
+          />
         </div>
-        <div className="w-[25%] min-w-0">
-          <DecisionPanel kcdCodes={kcdCodes} durWarnings={durWarnings} />
+
+        {/* 3열: Preset 차팅 */}
+        <div className="w-[30%] min-w-0">
+          <PresetPanel
+            transcript={transcript}
+            isRecording={isRecording}
+          />
         </div>
+
       </div>
     </div>
   )
