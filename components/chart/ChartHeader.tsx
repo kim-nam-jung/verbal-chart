@@ -136,7 +136,7 @@ export default function ChartHeader({
 
       <div className="flex items-center gap-2">
         {creditMinutes !== null && (
-          
+          <a
             href="/charge"
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors
               ${creditMinutes <= 10
