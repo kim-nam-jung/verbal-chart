@@ -266,6 +266,66 @@ body.landing-body {
 .vc-footer-links a:hover { color: #fff; }
 .vc-footer-bottom { border-top: 1px solid var(--dark-border); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #4a5259; }
 
+/* ── MEGA MENU ── */
+.vc-mega-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 2px solid var(--green);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 16px 48px rgba(10,16,20,.12);
+  z-index: 99;
+  overflow: hidden;
+}
+
+.vc-mega-inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.vc-nav-mega-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--ink-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  transition: color .2s;
+}
+.vc-nav-mega-btn:hover,
+.vc-nav-mega-btn.active { color: var(--green); }
+
+.vc-nav-chevron {
+  width: 10px; height: 10px;
+  transition: transform .2s;
+}
+.vc-nav-chevron.open { transform: rotate(180deg); }
+
+.vc-mega-add-btn {
+  font-size: 11px; padding: 3px 9px; border-radius: 4px;
+  background: var(--green-pale); color: var(--green);
+  border: none; cursor: pointer; transition: background .2s;
+}
+.vc-mega-add-btn:hover { background: #c4d9d4; }
+
+.vc-mega-preset-item {
+  display: flex; align-items: center;
+  padding: 9px 16px; cursor: pointer;
+  transition: background .15s; gap: 8px;
+  border-left: 3px solid transparent;
+}
+.vc-mega-preset-item:hover { background: var(--green-pale); }
+.vc-mega-preset-item.active {
+  background: var(--green-pale);
+  border-left-color: var(--green);
+}
+
 /* ── ANIMATIONS ── */
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 @keyframes wave  { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.6)} }
