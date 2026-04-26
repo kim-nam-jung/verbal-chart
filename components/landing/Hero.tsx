@@ -73,7 +73,7 @@ export default function Hero({ lang = 'ko' }: { lang?: 'ko' | 'en' }) {
 
         {/* CTA */}
         <div className="vc-cta-wrap vc-fade vc-delay-2">
-          <Link href="/signup" className="vc-cta-btn">
+          <Link href="/signup" className="vc-btn-primary">
             무료로 시작하기
           </Link>
           <p className="vc-cta-sub">
