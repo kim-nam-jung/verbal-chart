@@ -310,8 +310,8 @@ body.landing-body {
 
 .vc-mega-preset-item {
   display: flex; align-items: center;
-  padding: 9px 16px; cursor: pointer;
-  transition: background .15s; gap: 8px;
+  padding: 8px 12px; cursor: pointer;
+  transition: background .15s; gap: 6px;
   border-left: 3px solid transparent;
 }
 .vc-mega-preset-item:hover { background: var(--green-pale); }
@@ -319,6 +319,29 @@ body.landing-body {
   background: var(--green-pale);
   border-left-color: var(--green);
 }
+
+/* Pill tabs */
+.vc-tab-pill {
+  flex: 1; padding: 7px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500; font-family: inherit;
+  border: none; cursor: pointer;
+  transition: background .18s, color .18s;
+  background: var(--border); color: var(--ink-3);
+}
+.vc-tab-pill.active { background: var(--green); color: #fff; }
+.vc-tab-pill:not(.active):hover { background: #d8d6cf; }
+
+/* Reorder buttons */
+.vc-order-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 16px; height: 14px; padding: 0;
+  font-size: 8px; line-height: 1;
+  background: none; border: none; cursor: pointer;
+  color: var(--ink-4); border-radius: 2px;
+  transition: background .15s, color .15s;
+}
+.vc-order-btn:hover:not(:disabled) { background: var(--green-pale); color: var(--green); }
+.vc-order-btn:disabled { opacity: 0.2; cursor: default; }
 
 /* ── ANIMATIONS ── */
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
