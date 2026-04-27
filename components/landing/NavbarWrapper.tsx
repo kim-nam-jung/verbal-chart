@@ -25,14 +25,15 @@ export default function NavbarWrapper({ isLoggedIn, lang = 'ko' }: { isLoggedIn:
   const c = t[lang]
   const prefix = lang === 'en' ? '/en' : ''
   const [activePanel, setActivePanel] = useState<Panel>(null)
-  const navRef = useRef<HTMLElement>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
 
   const toggle = (panel: Exclude<Panel, null>) =>
     setActivePanel(prev => (prev === panel ? null : panel))
 
+  // Close panel on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setActivePanel(null)
       }
     }
@@ -41,7 +42,9 @@ export default function NavbarWrapper({ isLoggedIn, lang = 'ko' }: { isLoggedIn:
   }, [])
 
   return (
-    <>
+    // Sticky wrapper: topbar + nav + panel all stick together
+    <div ref={wrapperRef} style={{ position: 'sticky', top: 0, zIndex: 100 }}>
+      {/* Top bar */}
       <div className="vc-topbar">
         <div className="vc-topbar-left">
           <div className="vc-topbar-dot" />
@@ -56,7 +59,8 @@ export default function NavbarWrapper({ isLoggedIn, lang = 'ko' }: { isLoggedIn:
         </div>
       </div>
 
-      <nav className="vc-nav" ref={navRef}>
+      {/* Nav — position: relative so it doesn't re-sticky inside the wrapper */}
+      <nav className="vc-nav" style={{ position: 'relative', top: 'unset' }}>
         <Link href={prefix + '/'} className="vc-logo">
           <div className="vc-logo-mark">
             <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
@@ -116,13 +120,14 @@ export default function NavbarWrapper({ isLoggedIn, lang = 'ko' }: { isLoggedIn:
             </>
           )}
         </div>
-
-        {activePanel && (
-          <div className="vc-mega-panel animate-fadeIn">
-            {activePanel === 'presets' ? <PresetsPanel /> : <AbbreviationsPanel />}
-          </div>
-        )}
       </nav>
-    </>
+
+      {/* Panel — sibling of nav, rendered in normal flow below it */}
+      {activePanel && (
+        <div className="vc-nav-panel animate-fadeIn">
+          {activePanel === 'presets' ? <PresetsPanel /> : <AbbreviationsPanel />}
+        </div>
+      )}
+    </div>
   )
 }

@@ -266,18 +266,12 @@ body.landing-body {
 .vc-footer-links a:hover { color: #fff; }
 .vc-footer-bottom { border-top: 1px solid var(--dark-border); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #4a5259; }
 
-/* ── MEGA MENU ── */
-.vc-mega-panel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+/* ── NAV PANEL (내 프리셋 / 나의 약어) ── */
+.vc-nav-panel {
   background: #fff;
   border-top: 2px solid var(--green);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 16px 48px rgba(10,16,20,.12);
-  z-index: 99;
-  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(10,16,20,.10);
 }
 
 .vc-mega-inner {
